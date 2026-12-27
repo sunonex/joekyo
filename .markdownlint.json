@@ -1,0 +1,5 @@
+{
+  "// @see": "https://gist.github.com/Neos21/f97f85f3f2ebb2aaa3816c528afb4e8c",
+  "//": "MD033 : HTML の記述を許容する",
+  "no-inline-html": false
+}

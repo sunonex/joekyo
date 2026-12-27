@@ -1,0 +1,25 @@
+---
+import { withBase } from '../lib/site.mjs';
+
+interface Props {
+  current: number;
+  last: number;
+}
+
+const { current, last } = Astro.props;
+const href = (page: number) => withBase(page === 1 ? '/' : `/page/${page}/`);
+
+// 最初、最後、今のページの前後2つを表示し、飛ぶ所は null（…）にする
+const numbers = Array.from({ length: last }, (_, i) => i + 1).filter(
+  (n) => n === 1 || n === last || Math.abs(n - current) <= 2,
+);
+const items = numbers.flatMap((n, i) => (i > 0 && n - numbers[i - 1] > 1 ? [null, n] : [n]));
+---
+
+<nav class="pager" aria-label="ページ送り">
+  {current > 1 && <a href={href(current - 1)} rel="prev" aria-label="前のページ">‹</a>}
+  {items.map((n) =>
+    n === null ? <span>…</span> : <a href={href(n)} aria-current={n === current ? 'page' : undefined}>{n}</a>,
+  )}
+  {current < last && <a href={href(current + 1)} rel="next" aria-label="次のページ">›</a>}
+</nav>

@@ -1,0 +1,75 @@
+---
+import Analytics from '../components/Analytics.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { isTrial, shareImage, siteDescription, siteHost, siteName, withBase, xUrl } from '../lib/site.mjs';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  /** 共有したときや検索結果に出る説明文 */
+  description?: string;
+  /** 記事ページは article */
+  type?: 'website' | 'article';
+  /** 検索エンジンに載せないページ（404） */
+  noindex?: boolean;
+  /** 検索エンジン向けの構造化データ（JSON-LD） */
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, type = 'website', jsonLd } = Astro.props;
+const noindex = isTrial || Astro.props.noindex;
+const summary = description || siteDescription;
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(withBase(shareImage), Astro.site);
+// トップページだけ、サイト名を見出し (h1) にする
+const isTop = Astro.url.pathname.replace(/\/?$/, '/') === withBase('/');
+const SiteName = isTop ? 'h1' : 'p';
+const data = jsonLd ?? (isTop ? { '@type': 'WebSite', name: siteName, url: pageUrl, description: summary, inLanguage: 'ja' } : undefined);
+// 題名などに </script> があっても途中で閉じないように、< は \u003c にする
+const json = data && JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c');
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${siteName}` : siteName}</title>
+    <meta name="description" content={summary} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={pageUrl} />
+    )}
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={summary} />
+    {!noindex && <meta property="og:url" content={pageUrl} />}
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {json && <script is:inline type="application/ld+json" set:html={json} />}
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={withBase('/index.xml')} />
+    <link rel="icon" href={withBase('/images/icons/favicon.ico')} />
+    <link rel="apple-touch-icon" href={withBase('/images/icons/apple-touch-icon.png')} />
+    <ThemeToggle />
+    <Analytics />
+  </head>
+  <body>
+    <header class="site-header">
+      <SiteName class="site-name"><a href={withBase('/')}>{siteName}</a></SiteName>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="サイト内">
+        <a href={withBase('/search/')}>検索</a>
+        <a href={withBase('/tags/')}>タグ</a>
+        <a href={withBase('/archive/')}>年別一覧</a>
+        <a href={xUrl}>X</a>
+      </nav>
+      <p>Written by {siteHost}</p>
+    </footer>
+  </body>
+</html>

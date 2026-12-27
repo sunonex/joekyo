@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/site.mjs';
+---
+
+<Base title="ページが見つかりません" noindex>
+  <h1>ページが見つかりません</h1>
+  <p>URL が間違っているか、ページがなくなった可能性があります。</p>
+  <ul>
+    <li><a href={withBase('/')}>トップページ</a></li>
+    <li><a href={withBase('/search/')}>検索</a></li>
+    <li><a href={withBase('/archive/')}>年別一覧</a></li>
+  </ul>
+</Base>

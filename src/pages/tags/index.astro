@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getTags, tagUrl } from '../../lib/posts';
+
+// 記事の多い順
+const tags = [...(await getTags())].map(([tag, posts]) => [tag, posts.length] as const).sort((a, b) => b[1] - a[1]);
+---
+
+<Base title="タグ一覧">
+  <h1>タグ一覧</h1>
+  <ul>
+    {tags.map(([tag, count]) => (
+      <li><a href={tagUrl(tag)}>{tag}</a>（{count}）</li>
+    ))}
+  </ul>
+</Base>

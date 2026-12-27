@@ -1,0 +1,32 @@
+{
+  "name": "joekyo.site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check.mjs",
+    "verify": "npm run build && npm run check",
+    "publish:github": "bash scripts/publish.sh",
+    "card": "node scripts/card.mjs",
+    "finish": "node scripts/finish.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "og-image": "node scripts/og-image.mjs",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
+    "astro": "7.5.1"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "css-select": "7.0.0"
+  }
+}

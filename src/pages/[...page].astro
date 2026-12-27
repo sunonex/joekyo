@@ -1,0 +1,24 @@
+---
+import Pager from '../components/Pager.astro';
+import PostList from '../components/PostList.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts, type Post } from '../lib/posts';
+
+// 1ページ目は /、2ページ目以降は /page/2/
+export async function getStaticPaths() {
+  const size = 10;
+  const posts = await getPosts();
+  const last = Math.ceil(posts.length / size);
+  return Array.from({ length: last }, (_, i) => ({
+    params: { page: i === 0 ? undefined : `page/${i + 1}` },
+    props: { current: i + 1, last, posts: posts.slice(i * size, (i + 1) * size) },
+  }));
+}
+
+const { current, last, posts } = Astro.props as { current: number; last: number; posts: Post[] };
+---
+
+<Base title={current > 1 ? `${current}ページ目` : undefined}>
+  <PostList posts={posts} />
+  <Pager current={current} last={last} />
+</Base>

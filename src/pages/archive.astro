@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { day, getPosts, url, type Post } from '../lib/posts';
+
+// 記事は新しい順なので、年も新しい順に並ぶ
+const years = new Map<string, Post[]>();
+for (const post of await getPosts()) {
+  const year = day(post).slice(0, 4);
+  years.set(year, [...(years.get(year) ?? []), post]);
+}
+---
+
+<Base title="年別一覧">
+  <h1>年別一覧</h1>
+  <nav class="years" aria-label="年">
+    {[...years].map(([year, posts]) => <a href={`#y${year}`}>{year}（{posts.length}）</a>)}
+  </nav>
+  {[...years].map(([year, posts]) => (
+    <section class="archive">
+      <h2 id={`y${year}`}>{year}年</h2>
+      <ul>
+        {posts.map((post) => (
+          <li>
+            <time datetime={post.data.date}>{day(post).slice(5)}</time>
+            <a href={url(post)}>{post.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

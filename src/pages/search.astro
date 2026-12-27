@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/site.mjs';
+---
+
+<Base title="検索">
+  <h1>検索</h1>
+  <form class="search" role="search" data-index={withBase('/search.json')}>
+    <input type="search" name="q" aria-label="検索する言葉" placeholder="言葉を入力（空白で区切ると絞り込み）" autocomplete="off" />
+  </form>
+  <p class="search-status" aria-live="polite">読み込み中…</p>
+  <ul class="post-list"></ul>
+  <noscript><p>検索には JavaScript が必要です。<a href={withBase('/archive/')}>年別一覧</a>から探せます。</p></noscript>
+</Base>
+
+<script>
+  type Entry = { url: string; date: string; title: string; tags: string; text: string };
+
+  const form = document.querySelector<HTMLFormElement>('.search')!;
+  const input = form.querySelector('input')!;
+  const status = document.querySelector('.search-status')!;
+  const list = document.querySelector('.post-list')!;
+
+  // 全角と半角、大文字と小文字の違いは無視する
+  const normalize = (s: string) => s.normalize('NFKC').toLowerCase();
+
+  const element = (tag: string, text = '') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  };
+
+  async function start() {
+    const response = await fetch(form.dataset.index!);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const entries = ((await response.json()) as Entry[]).map((entry) => ({
+      ...entry,
+      head: normalize(`${entry.title} ${entry.tags}`),
+      body: normalize(entry.text),
+    }));
+
+    function search() {
+      const words = normalize(input.value).split(/\s+/).filter(Boolean);
+      list.replaceChildren();
+      history.replaceState(null, '', words.length ? `?q=${encodeURIComponent(input.value)}` : location.pathname);
+      if (!words.length) {
+        status.textContent = `${entries.length}件の記事から探せます`;
+        return;
+      }
+
+      // すべての言葉を含む記事を選び、題名かタグに含むものを先に並べる
+      const inHead = (e: (typeof entries)[number]) => words.filter((w) => e.head.includes(w)).length;
+      const found = entries
+        .filter((e) => words.every((w) => e.head.includes(w) || e.body.includes(w)))
+        .sort((a, b) => inHead(b) - inHead(a));
+      status.textContent = found.length > 50 ? `${found.length}件（50件まで表示）` : `${found.length}件`;
+
+      for (const entry of found.slice(0, 50)) {
+        const link = element('a', entry.title) as HTMLAnchorElement;
+        link.href = entry.url;
+        const title = element('h2');
+        title.append(link);
+        // 本文の、言葉が最初に出るあたりを抜き出す
+        const text = entry.text.normalize('NFKC');
+        const at = Math.max(text.toLowerCase().indexOf(words[0]) - 30, 0);
+        const item = element('li');
+        item.append(title, element('p', entry.date), element('p', `${at ? '…' : ''}${text.slice(at, at + 100)}…`));
+        item.children[1].className = 'post-info';
+        item.children[2].className = 'snippet';
+        list.append(item);
+      }
+    }
+
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    input.addEventListener('input', search);
+    search();
+    input.focus();
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  start().catch(() => {
+    status.textContent = '索引を読み込めませんでした。再読み込みしてください。';
+  });
+</script>

@@ -1,0 +1,14 @@
+---
+import { day, tagUrl, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+---
+
+<p class="post-info">
+  <time datetime={post.data.date}>{day(post)}</time>
+  {post.data.tags.map((tag) => <a class="tag" href={tagUrl(tag)}>{tag}</a>)}
+</p>

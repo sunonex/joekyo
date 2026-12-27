@@ -1,0 +1,79 @@
+---
+import PostMeta from '../../components/PostMeta.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, path, related, url, type Post } from '../../lib/posts';
+import { forPage } from '../../lib/html';
+import { excerpt } from '../../lib/text';
+import { shareImage, siteName, siteUrl, withBase } from '../../lib/site.mjs';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { path: path(post) },
+    // posts は新しい順なので、1つ後ろが古い記事
+    props: { post, older: posts[i + 1], newer: posts[i - 1], relatedPosts: related(post, posts) },
+  }));
+}
+
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+  relatedPosts: Post[];
+}
+
+const { post, older, newer, relatedPosts } = Astro.props;
+const { rendered } = post;
+if (!rendered) throw new Error(`本文を変換できていない: ${post.id}`);
+
+const body = forPage(rendered.html);
+const headings = (rendered.metadata?.headings ?? []) as { depth: number; slug: string; text: string }[];
+const toc = post.data.toc ? headings.filter((h) => h.depth <= 3) : [];
+
+const description = excerpt(post);
+const jsonLd = {
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: description || undefined,
+  datePublished: post.data.date,
+  image: new URL(withBase(shareImage), Astro.site),
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site),
+  author: { '@type': 'Organization', name: siteName, url: siteUrl },
+  keywords: post.data.tags.length ? post.data.tags : undefined,
+  inLanguage: 'ja',
+};
+---
+
+<Base title={post.data.title} description={description} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <PostMeta post={post} />
+    </header>
+    {toc.length > 0 && (
+      <nav class="toc" aria-labelledby="toc-title">
+        <p class="toc-title" id="toc-title">目次</p>
+        <ol>
+          {toc.map((h) => (
+            <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <div class="post-body" set:html={body} />
+    <footer class="post-end">
+      <nav class="neighbors" aria-label="前後の記事">
+        {older && <a class="older" href={url(older)} rel="prev">← {older.data.title}</a>}
+        {newer && <a class="newer" href={url(newer)} rel="next">{newer.data.title} →</a>}
+      </nav>
+      {relatedPosts.length > 0 && (
+        <section class="related">
+          <h2>関連記事</h2>
+          <ul>
+            {relatedPosts.map((other) => <li><a href={url(other)}>{other.data.title}</a></li>)}
+          </ul>
+        </section>
+      )}
+    </footer>
+  </article>
+</Base>

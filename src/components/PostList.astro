@@ -1,0 +1,23 @@
+---
+import { day, url, type Post } from '../lib/posts';
+import PostMeta from './PostMeta.astro';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const year = (post: Post) => day(post).slice(0, 4);
+---
+
+<ul class="post-list">
+  {posts.map((post, i) => (
+    <>
+      {(i === 0 || year(post) !== year(posts[i - 1])) && <li class="year">{year(post)}年</li>}
+      <li>
+        <h2><a href={url(post)}>{post.data.title}</a></h2>
+        <PostMeta post={post} />
+      </li>
+    </>
+  ))}
+</ul>
