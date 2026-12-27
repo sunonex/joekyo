@@ -20,10 +20,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # github.io で試す間の URL。joekyo.com をここに向けるときは、この env を消す（src/lib/site.mjs）
-    env:
-      SITE_ORIGIN: https://sunonex.github.io
-      BASE_PATH: /joekyo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

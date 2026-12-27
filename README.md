@@ -2,7 +2,7 @@
 
 ブログ「Joekyo.com」のソースです。[Astro](https://astro.build/) で作った静的サイトで、記事は `content/post/` の Markdown です。
 
-公開先（お試し中）: <https://sunonex.github.io/joekyo/>
+公開先: <https://joekyo.com/>
 
 ## 使い方
 
