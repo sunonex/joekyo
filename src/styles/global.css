@@ -4,19 +4,15 @@
   font-display: swap;
 }
 
-/* 色は light-dark(明るい画面, 暗い画面) で書く。OS の設定に合わせ、背景のダブルクリックで切り替えられる */
+/* 色は light-dark(明るい画面, 暗い画面) で書く。初めは明るい画面で、背景のダブルクリックで切り替えられる */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --text: light-dark(#555, #c8cbd0);
   --muted: light-dark(#767676, #949aa3);
   --link: light-dark(#1f6391, #7cb8e4);
   --line: light-dark(#ddd, #353a42);
   --bg: light-dark(#fff, #16181c);
   --subtle: light-dark(#f5f5f5, #22262c);
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 
 :root[data-theme='dark'] {

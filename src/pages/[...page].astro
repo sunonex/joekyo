@@ -6,7 +6,7 @@ import { getPosts, type Post } from '../lib/posts';
 
 // 1ページ目は /、2ページ目以降は /page/2/
 export async function getStaticPaths() {
-  const size = 10;
+  const size = 30;
   const posts = await getPosts();
   const last = Math.ceil(posts.length / size);
   return Array.from({ length: last }, (_, i) => ({
