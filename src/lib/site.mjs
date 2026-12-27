@@ -1,5 +1,5 @@
 // サイトごとに変わる値。ここを直せば、ページ、RSS、サイトマップ、確認スクリプトに反映される
-/** 本来の URL（さくらで公開中）。記事の中の自分のサイトへのリンクは、このドメインで書く */
+/** 本来の URL。記事の中の自分のサイトへのリンクは、このドメインで書く */
 export const mainUrl = 'https://joekyo.com';
 export const siteHost = new URL(mainUrl).hostname;
 // GitHub Pages で試す間は、公開側の GitHub Actions が SITE_ORIGIN と BASE_PATH を指定する。指定がなければ本来の URL

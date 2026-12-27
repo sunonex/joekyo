@@ -14,7 +14,6 @@
     "publish:github": "bash scripts/publish.sh",
     "card": "node scripts/card.mjs",
     "finish": "node scripts/finish.mjs",
-    "deploy": "node scripts/deploy.mjs",
     "og-image": "node scripts/og-image.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
